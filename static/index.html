@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0f0f13" />
+  <title>HelloTalk 🌍 - تعلم اللغات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ==================== TOAST CONTAINER ==================== -->
+<div id="toast-container"></div>
+
+<!-- ==================== AUTH SCREEN ==================== -->
+<div id="auth-screen">
+  <div class="auth-bg"></div>
+  <div class="auth-floating-orbs">
+    <span></span><span></span><span></span>
+  </div>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <span class="logo-icon">🌍</span>
+      <h1>HelloTalk</h1>
+      <p>تواصل مع العالم، تعلم لغات جديدة</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+      <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">إنشاء حساب</button>
+    </div>
+
+    <!-- Login Form -->
+    <form class="auth-form" id="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" class="form-control" id="login-email" placeholder="email@example.com" required autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" class="form-control" id="login-password" placeholder="••••••••" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="login-btn">
+        <span class="btn-text">دخول 🚀</span>
+      </button>
+    </form>
+
+    <!-- Register Form -->
+    <form class="auth-form hidden" id="register-form" onsubmit="handleRegister(event)">
+      <div class="form-row">
+        <div class="form-group">
+          <label>الاسم المعروض</label>
+          <input type="text" class="form-control" id="reg-displayname" placeholder="اسمك" required />
+        </div>
+        <div class="form-group">
+          <label>اسم المستخدم</label>
+          <input type="text" class="form-control" id="reg-username" placeholder="username" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" class="form-control" id="reg-email" placeholder="email@example.com" required autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" class="form-control" id="reg-password" placeholder="6 أحرف على الأقل" required autocomplete="new-password" minlength="6" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>لغتي الأم</label>
+          <select class="form-control" id="reg-native">
+            <option value="ar">🇸🇦 العربية</option>
+            <option value="en">🇺🇸 الإنجليزية</option>
+            <option value="fr">🇫🇷 الفرنسية</option>
+            <option value="es">🇪🇸 الإسبانية</option>
+            <option value="de">🇩🇪 الألمانية</option>
+            <option value="zh">🇨🇳 الصينية</option>
+            <option value="ja">🇯🇵 اليابانية</option>
+            <option value="ko">🇰🇷 الكورية</option>
+            <option value="tr">🇹🇷 التركية</option>
+            <option value="ru">🇷🇺 الروسية</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>أتعلم</label>
+          <select class="form-control" id="reg-learning">
+            <option value="en">🇺🇸 الإنجليزية</option>
+            <option value="ar">🇸🇦 العربية</option>
+            <option value="fr">🇫🇷 الفرنسية</option>
+            <option value="es">🇪🇸 الإسبانية</option>
+            <option value="de">🇩🇪 الألمانية</option>
+            <option value="zh">🇨🇳 الصينية</option>
+            <option value="ja">🇯🇵 اليابانية</option>
+            <option value="ko">🇰🇷 الكورية</option>
+            <option value value="tr">🇹🇷 التركية</option>
+            <option value="ru">🇷🇺 الروسية</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="register-btn">
+        <span class="btn-text">إنشاء الحساب ✨</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== APP SCREEN ==================== -->
+<div id="app-screen" class="hidden">
+
+  <!-- SIDEBAR (desktop) -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span>🌍</span> HelloTalk
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" data-page="feed" onclick="showPage('feed')">
+        <span class="nav-icon">🏠</span> الرئيسية
+      </div>
+      <div class="nav-item" data-page="explore" onclick="showPage('explore')">
+        <span class="nav-icon">🔍</span> اكتشف
+      </div>
+      <div class="nav-item" data-page="chat" onclick="showPage('chat')">
+        <span class="nav-icon">💬</span> المحادثات
+        <span class="nav-badge hidden" id="sidebar-chat-badge">0</span>
+      </div>
+      <div class="nav-item" data-page="profile" onclick="showPage('profile'); loadProfile(currentUser && currentUser.id)">
+        <span class="nav-icon">👤</span> بروفايلي
+      </div>
+      <div class="nav-item" data-page="rooms" onclick="showPage('rooms')">
+        <span class="nav-icon">🎙️</span> الغرف الصوتية
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-mini" onclick="showPage('profile'); loadProfile(currentUser && currentUser.id)" id="sidebar-user">
+        <div id="sidebar-avatar"></div>
+        <div class="user-mini-info">
+          <div class="user-mini-name" id="sidebar-name">...</div>
+          <div class="user-mini-lang" id="sidebar-lang">...</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">🚪 تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- FEED PAGE -->
+    <section id="page-feed" class="page active">
+      <div class="page-header">
+        <span class="page-title">الرئيسية 🏠</span>
+        <button class="btn btn-primary btn-sm" onclick="openNewPost()">+ منشور</button>
+      </div>
+      <!-- Online users / stories row -->
+      <div class="stories-row" id="stories-row">
+        <!-- JS renders here -->
+      </div>
+      <!-- Posts -->
+      <div id="feed-container">
+        <!-- Skeleton placeholders -->
+        <div class="skeleton-card">
+          <div class="skeleton-row">
+            <div class="skeleton skeleton-avatar"></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+              <div class="skeleton skeleton-line skeleton-medium"></div>
+              <div class="skeleton skeleton-line skeleton-short"></div>
+            </div>
+          </div>
+          <div class="skeleton skeleton-line skeleton-long" style="margin-bottom:8px"></div>
+          <div class="skeleton skeleton-line" style="width:70%"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-row">
+            <div class="skeleton skeleton-avatar"></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+              <div class="skeleton skeleton-line skeleton-medium"></div>
+              <div class="skeleton skeleton-line skeleton-short"></div>
+            </div>
+          </div>
+          <div class="skeleton skeleton-block"></div>
+        </div>
+      </div>
+      <div id="feed-load-more" class="load-more-wrap hidden">
+        <div class="load-spinner"></div>
+      </div>
+    </section>
+
+    <!-- EXPLORE PAGE -->
+    <section id="page-explore" class="page">
+      <div class="page-header">
+        <span class="page-title">اكتشف 🔍</span>
+      </div>
+      <div class="search-wrap">
+        <input type="search" class="search-input" id="explore-search" placeholder="ابحث عن مستخدمين..." oninput="debounceSearch(this.value)" />
+        <span class="search-icon">🔍</span>
+      </div>
+      <div id="search-results" class="search-results hidden"></div>
+      <div class="section-label">آخر المنشورات</div>
+      <div id="explore-container">
+        <div class="skeleton-card">
+          <div class="skeleton-row">
+            <div class="skeleton skeleton-avatar"></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+              <div class="skeleton skeleton-line skeleton-medium"></div>
+              <div class="skeleton skeleton-line skeleton-short"></div>
+            </div>
+          </div>
+          <div class="skeleton skeleton-line skeleton-long" style="margin-bottom:8px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAT PAGE -->
+    <section id="page-chat" class="page">
+      <div class="page-header">
+        <span class="page-title">المحادثات 💬</span>
+      </div>
+      <div id="conv-list" class="conv-list">
+        <div class="skeleton-card">
+          <div class="skeleton-row" style="margin-bottom:0">
+            <div class="skeleton skeleton-avatar"></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+              <div class="skeleton skeleton-line skeleton-medium"></div>
+              <div class="skeleton skeleton-line skeleton-short"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE PAGE -->
+    <section id="page-profile" class="page">
+      <div id="profile-container">
+        <!-- JS renders here -->
+      </div>
+    </section>
+
+    <!-- VOICE ROOMS PAGE -->
+    <section id="page-rooms" class="page">
+      <div class="page-header">
+        <span class="page-title">الغرف الصوتية 🎙️</span>
+        <button class="btn btn-primary btn-sm" onclick="showToast('قريباً! إنشاء غرفة صوتية','info')">+ غرفة جديدة</button>
+      </div>
+      <div class="rooms-grid" id="rooms-grid">
+        <!-- JS renders here -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="mobile-bottom-nav">
+    <div class="mobile-nav-item active" data-page="feed" onclick="showPage('feed')">
+      <span class="icon">🏠</span>
+      <span>الرئيسية</span>
+    </div>
+    <div class="mobile-nav-item" data-page="chat" onclick="showPage('chat')">
+      <span class="icon">💬</span>
+      <span class="m-badge hidden" id="mobile-chat-badge">0</span>
+      <span>المحادثات</span>
+    </div>
+    <div class="mobile-nav-center" onclick="openNewPost()">➕</div>
+    <div class="mobile-nav-item" data-page="explore" onclick="showPage('explore')">
+      <span class="icon">🔍</span>
+      <span>اكتشف</span>
+    </div>
+    <div class="mobile-nav-item" data-page="profile" onclick="showPage('profile'); loadProfile(currentUser && currentUser.id)">
+      <span class="icon">👤</span>
+      <span>بروفايلي</span>
+    </div>
+  </nav>
+
+  <!-- FLOATING NEW POST BUTTON (desktop) -->
+  <button class="new-post-fab" onclick="openNewPost()" title="منشور جديد">➕</button>
+
+</div><!-- /#app-screen -->
+
+<!-- ==================== NEW POST MODAL ==================== -->
+<div id="new-post-modal">
+  <div class="modal-backdrop" onclick="closeNewPost()"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <span class="modal-title">منشور جديد ✍️</span>
+      <button class="modal-close" onclick="closeNewPost()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="post-compose-header">
+        <div id="compose-avatar"></div>
+        <div>
+          <div class="compose-user-name" id="compose-user-name">...</div>
+          <div class="compose-user-lang" id="compose-user-lang">...</div>
+        </div>
+      </div>
+      <textarea class="compose-textarea" id="compose-textarea" placeholder="ما الذي يدور في خاطرك؟ شارك تجربتك في تعلم اللغات 🌍" rows="4" maxlength="1000"></textarea>
+      <div class="media-preview-area" id="media-preview-area">
+        <img id="media-preview-img" src="" alt="معاينة" style="display:none" />
+        <video id="media-preview-video" controls style="display:none"></video>
+        <button class="media-remove-btn" onclick="removeMedia()">✕</button>
+      </div>
+      <input type="file" id="media-file-input" accept="image/*,video/mp4" style="display:none" onchange="handleMediaSelect(event)" />
+    </div>
+    <div class="modal-footer">
+      <div class="compose-tools">
+        <button class="compose-tool-btn" onclick="document.getElementById('media-file-input').click()" title="إرفاق صورة/فيديو">📷</button>
+        <button class="compose-tool-btn" onclick="showToast('قريباً!','info')" title="إرفاق صوت">🎵</button>
+        <button class="compose-tool-btn" onclick="showToast('قريباً!','info')" title="إضافة موقع">📍</button>
+      </div>
+      <button class="btn btn-primary" id="submit-post-btn" onclick="submitPost()">
+        <span class="btn-text">نشر 🚀</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CHAT WINDOW ==================== -->
+<div id="chat-window">
+  <div class="chat-header">
+    <div id="chat-window-avatar"></div>
+    <div class="chat-header-info">
+      <div class="chat-header-name" id="chat-window-name">...</div>
+      <div class="chat-header-status">
+        <span class="online-dot offline" id="chat-online-dot"></span>
+        <span id="chat-status-text">غير متصل</span>
+      </div>
+    </div>
+    <button class="chat-close-btn" onclick="closeChatWindow()">✕</button>
+  </div>
+  <div class="chat-messages" id="chat-messages">
+    <!-- Messages rendered by JS -->
+  </div>
+  <div class="typing-indicator" id="typing-indicator">
+    <div class="typing-dots">
+      <span></span><span></span><span></span>
+    </div>
+    <span id="typing-label">يكتب...</span>
+  </div>
+  <div class="chat-input-area">
+    <textarea class="chat-input" id="chat-input" placeholder="اكتب رسالتك..." rows="1" oninput="onChatInput(event)" onkeydown="onChatKeydown(event)"></textarea>
+    <button class="chat-send-btn" onclick="sendChatMessage()" title="إرسال">➤</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
