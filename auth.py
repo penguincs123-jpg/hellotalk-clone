@@ -6,9 +6,11 @@ import base64
 import hashlib
 import hmac
 import json
+import os
+import secrets
 import time
 
-SECRET_KEY = "hellotalk_secret_2024_xK9mP2"
+SECRET_KEY = os.environ.get("SECRET_KEY", "hellotalk_secret_2024_xK9mP2")
 TOKEN_EXPIRY_SECONDS = 30 * 24 * 3600  # 30 days
 
 
@@ -17,12 +19,23 @@ TOKEN_EXPIRY_SECONDS = 30 * 24 * 3600  # 30 days
 # ------------------------------------------------------------------ #
 
 def hash_password(password: str) -> str:
-    """Return SHA-256 hex digest of the password."""
-    return hashlib.sha256(password.encode("utf-8")).hexdigest()
+    """Return salted PBKDF2-HMAC-SHA256 password hash."""
+    salt = secrets.token_hex(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 100_000)
+    return f"pbkdf2${salt}${dk.hex()}"
 
 
 def verify_password(password: str, password_hash: str) -> bool:
-    return hmac.compare_digest(hash_password(password), password_hash)
+    if password_hash.startswith("pbkdf2$"):
+        try:
+            _, salt, stored_hex = password_hash.split("$", 2)
+            dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 100_000)
+            return hmac.compare_digest(dk.hex(), stored_hex)
+        except Exception:
+            return False
+    # Legacy plain SHA-256 fallback
+    legacy = hashlib.sha256(password.encode("utf-8")).hexdigest()
+    return hmac.compare_digest(legacy, password_hash)
 
 
 # ------------------------------------------------------------------ #

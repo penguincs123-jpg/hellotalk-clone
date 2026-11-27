@@ -14,6 +14,7 @@ import aiohttp
 
 import auth
 import database
+import voice_rooms
 
 # ------------------------------------------------------------------ #
 #  Globals                                                             #
@@ -533,6 +534,14 @@ async def index_handler(request: web.Request) -> web.Response:
     return web.FileResponse(BASE_DIR / "static" / "index.html")
 
 
+async def voice_index_handler(request: web.Request) -> web.Response:
+    return web.FileResponse(BASE_DIR / "static" / "voice" / "index.html")
+
+
+async def health_handler(request: web.Request) -> web.Response:
+    return json_response({"status": "ok", "online_users": len(online_users)})
+
+
 @require_auth
 async def create_or_send_conversation(request: web.Request) -> web.Response:
     user_id = request["user_id"]
@@ -571,11 +580,13 @@ async def post_message_http(request: web.Request) -> web.Response:
 
 
 def create_app() -> web.Application:
-    app = web.Application(middlewares=[cors_middleware])
+    app = web.Application(middlewares=[cors_middleware], client_max_size=20 * 1024 * 1024)
     app.on_startup.append(on_startup)
 
-    # Serve index and static files
+    # Serve index, voice room, health, and static files
     app.router.add_get("/", index_handler)
+    app.router.add_get("/voice", voice_index_handler)
+    app.router.add_get("/health", health_handler)
     app.router.add_static("/static", BASE_DIR / "static", show_index=False)
 
     # Auth
@@ -614,6 +625,7 @@ def create_app() -> web.Application:
 
     # WebSocket
     app.router.add_get("/ws", websocket_handler)
+    app.router.add_get("/voice_ws", voice_rooms.voice_websocket_handler)
 
     # OPTIONS preflight for all routes
     app.router.add_route("OPTIONS", "/{path_info:.*}", options_handler)

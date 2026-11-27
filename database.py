@@ -2,12 +2,13 @@
 database.py — SQLite Database Layer for HelloTalk-like app
 """
 
+import os
 import sqlite3
 import uuid
 from datetime import datetime, timezone
 
 
-DB_PATH = "hellotalk.db"
+DB_PATH = os.environ.get("DB_PATH", "hellotalk.db")
 
 
 def _now() -> str:

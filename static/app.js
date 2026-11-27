@@ -1016,8 +1016,7 @@ function loadRooms() {
 
 function joinRoom(title) {
   showToast(`جاري الانضمام إلى "${title}" 🎙️`, 'info');
-  // Real implementation would redirect to voice room feature at port 8080/voice
-  // window.open('http://localhost:8080/voice?room=' + encodeURIComponent(title));
+  window.location.href = '/voice?room=' + encodeURIComponent(title);
 }
 
 /* ============================================================

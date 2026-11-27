@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HelloVoice Live 🎙️ - الغرف الصوتية المباشرة</title>
+    <link rel="stylesheet" href="/static/voice/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Setup / Profile Join Modal -->
+    <div id="join-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-badge">HelloVoice Live 🎙️</div>
+            <h2>انضم للغرفة الصوتية التفاعلية</h2>
+            <p class="subtitle">تحدث في الوقت الفعلي بصوتك وشارك مع الآخرين بصورة رمزية متحركة</p>
+
+            <div class="avatar-selection-area">
+                <div class="avatar-preview-wrap">
+                    <img id="modal-avatar-img" src="/static/avatars/madara_avatar.webp" alt="Avatar">
+                    <div class="avatar-badge">متحرك ✨</div>
+                </div>
+                <div class="avatar-controls">
+                    <label class="custom-file-btn">
+                        <span>📁 رفع صورة متحركة جديدة (WebP / GIF)</span>
+                        <input type="file" id="avatar-file-input" accept="image/webp,image/gif,image/png,image/jpeg">
+                    </label>
+                    <div class="preset-avatars">
+                        <span class="preset-label">أو اختر افتراضي:</span>
+                        <div class="preset-row">
+                            <img class="preset-thumb active" src="/static/avatars/madara_avatar.webp" onclick="selectPreset('/static/avatars/madara_avatar.webp', this)" title="مادارا متحرك">
+                            <img class="preset-thumb" src="/static/avatars/madara_avatar.gif" onclick="selectPreset('/static/avatars/madara_avatar.gif', this)" title="مادارا GIF">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>اسم المستخدم في الغرفة:</label>
+                <input type="text" id="username-input" placeholder="اكتب اسمك هنا..." value="صانع المحتوى">
+            </div>
+
+            <button id="btn-enter-room" class="btn-primary-large" onclick="joinRoom()">
+                <span>دخول الغرفة الصوتية الآن</span>
+                <span class="icon">🚀</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Room Layout -->
+    <div id="app" class="app-container">
+        <!-- Room Header -->
+        <header class="room-header">
+            <div class="header-left">
+                <div class="room-tag">مباشر 🔴</div>
+                <div class="room-info">
+                    <h1 id="room-title">غرفة تعلم اللغات والدردشة الصوتية 🎙️</h1>
+                    <span id="room-topic" class="room-topic">English & Arabic Practice & Tech Discussion</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="btn-icon" onclick="toggleChat()" title="المحادثة النصية">
+                    <span>💬</span>
+                    <span id="chat-badge" class="badge hidden">0</span>
+                </button>
+                <button class="btn-icon" onclick="showShareInfo()" title="معلومات الغرفة">
+                    <span>🔗</span>
+                </button>
+                <button class="btn-leave" onclick="leaveRoom()">مغادرة</button>
+            </div>
+        </header>
+
+        <!-- Stage Area (Speakers & Host) -->
+        <main class="room-body">
+            <section class="stage-section">
+                <div class="section-title-row">
+                    <div class="title-with-badge">
+                        <h2>منصة المتحدثين</h2>
+                        <span id="speakers-count" class="count-badge">0</span>
+                    </div>
+                    <span class="hint">اضغط على المايك للتحدث بصوتك مباشرة</span>
+                </div>
+
+                <div id="speakers-grid" class="speakers-grid">
+                    <!-- Speakers dynamically injected here -->
+                </div>
+            </section>
+
+            <!-- Audience Section (Listeners) -->
+            <section class="audience-section">
+                <div class="section-title-row">
+                    <div class="title-with-badge">
+                        <h2>المستمعون في الغرفة</h2>
+                        <span id="listeners-count" class="count-badge">0</span>
+                    </div>
+                    <span class="hint">ارفع يدك ✋ إذا أردت الصعود والتحدث</span>
+                </div>
+
+                <div id="listeners-grid" class="listeners-grid">
+                    <!-- Listeners dynamically injected here -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Floating Reactions Container -->
+        <div id="reactions-container" class="reactions-stream"></div>
+
+        <!-- Host Requests Notification Bar -->
+        <div id="host-notification-bar" class="host-bar hidden">
+            <div class="host-bar-info">
+                <span class="hand-icon">✋</span>
+                <span id="host-notif-text">يوجد مستمعون يطلبون التحدث!</span>
+            </div>
+            <button class="btn-small-primary" onclick="openHandRaiseModal()">عرض الطلبات (<span id="hand-count-num">0</span>)</button>
+        </div>
+
+        <!-- Bottom Controls Bar -->
+        <footer class="room-footer">
+            <div class="footer-left">
+                <!-- Mic Button (Disabled for listeners) -->
+                <button id="btn-mic" class="control-btn mic-btn disabled" onclick="toggleMic()">
+                    <span id="mic-icon" class="btn-symbol">🔇</span>
+                    <span id="mic-label">المايك مقفل</span>
+                </button>
+
+                <!-- Raise Hand Button (Only for listeners) -->
+                <button id="btn-raise-hand" class="control-btn hand-btn" onclick="toggleRaiseHand()">
+                    <span id="hand-icon" class="btn-symbol">✋</span>
+                    <span id="hand-label">طلب المايك</span>
+                </button>
+            </div>
+
+            <!-- Reactions Quick Bar -->
+            <div class="footer-center">
+                <div class="reactions-picker">
+                    <button class="reaction-bubble" onclick="sendReaction('👏')">👏</button>
+                    <button class="reaction-bubble" onclick="sendReaction('❤️')">❤️</button>
+                    <button class="reaction-bubble" onclick="sendReaction('🔥')">🔥</button>
+                    <button class="reaction-bubble" onclick="sendReaction('🎉')">🎉</button>
+                    <button class="reaction-bubble" onclick="sendReaction('😂')">😂</button>
+                </div>
+            </div>
+
+            <div class="footer-right">
+                <button id="btn-host-panel" class="control-btn host-btn hidden" onclick="openHandRaiseModal()">
+                    <span class="btn-symbol">⚙️</span>
+                    <span>إدارة المنصة</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Hand Raises Host Modal -->
+    <div id="hand-modal" class="modal-overlay hidden">
+        <div class="modal-card modal-hand-requests">
+            <div class="modal-header">
+                <h3>طلبات التحدث ورفع الأيدي ✋</h3>
+                <button class="btn-close" onclick="closeHandRaiseModal()">✕</button>
+            </div>
+            <div id="hand-requests-list" class="hand-requests-list">
+                <p class="empty-state">لا يوجد طلبات حالياً.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Chat Drawer -->
+    <div id="chat-drawer" class="chat-drawer hidden">
+        <div class="chat-header">
+            <h3>المحادثة الفورية 💬</h3>
+            <button class="btn-close" onclick="toggleChat()">✕</button>
+        </div>
+        <div id="chat-messages" class="chat-messages">
+            <div class="chat-welcome">مرحباً بك في المحادثة! كن لطيفاً ومحترماً مع الجميع.</div>
+        </div>
+        <form class="chat-input-bar" onsubmit="sendChatMessage(event)">
+            <input type="text" id="chat-input" placeholder="اكتب رسالة في الغرفة..." autocomplete="off">
+            <button type="submit" class="btn-send">إرسال 🚀</button>
+        </form>
+    </div>
+
+    <script src="/static/voice/app.js"></script>
+</body>
+</html>
